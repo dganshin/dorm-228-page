@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>学海领航·寝室智域 - 橘八228</title>
+  <!-- 引入外部资源 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/three@0.132.2/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.11.4/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.11.4/dist/ScrollTrigger.min.js"></script>
+  
+  <!-- 配置Tailwind -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            darkBlue: '#0a0f2c',
+            techBlue: '#0cf',
+            silver: '#f0f0f0',
+            orangeGold: '#ffa94d',
+            deepBlue: '#081234'
+          },
+          fontFamily: {
+            sans: ['思源黑体', 'sans-serif'],
+            orbitron: ['Orbitron', 'sans-serif'],
+            inter: ['Inter', 'system-ui', 'sans-serif']
+          },
+        },
+      }
+    }
+  </script>
+  
+  <!-- 自定义工具类 -->
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .text-shadow-glow {
+        text-shadow: 0 0 2px theme('colors.techBlue/50');
+      }
+      .glow-border {
+        box-shadow: 0 0 10px theme('colors.techBlue'), inset 0 0 8px theme('colors.techBlue/50');
+      }
+      .planet-hover {
+        transition: all 0.5s ease;
+      }
+      .planet-hover:hover {
+        transform: scale(1.05);
+        box-shadow: 0 0 20px theme('colors.techBlue');
+      }
+      .section-fade {
+        opacity: 0;
+        transform: translateY(30px);
+        transition: all 1s ease;
+      }
+      .section-visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+  
+  <!-- 基础样式 -->
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@400;500;600;700&display=swap');
+    
+    body {
+      background-color: #0a0f2c;
+      overflow-x: hidden;
+    }
+    
+    /* 星空背景容器 */
+    #stars-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+    }
+    
+    /* 滚动条美化 */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0a0f2c;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #0cf;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #08a8ff;
+    }
+    
+    /* 星球容器 */
+    #planets-container {
+      width: 100%;
+      height: 500px;
+      position: relative;
+    }
+    
+    /* 卡片悬停效果 */
+    .card-hover {
+      transition: all 0.3s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px -5px rgba(12, 207, 255, 0.3);
+    }
+    
+    /* 头像样式 */
+    .avatar-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+    
+    /* 学习瞬间图片样式 */
+    .moment-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.3s ease;
+    }
+    .moment-card:hover .moment-img {
+      transform: scale(1.05);
+    }
+    
+    /* 星球链接样式（确保可点击） */
+    .planet-link {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      z-index: 10;
+      cursor: pointer;
+    }
+
+    /* 成就展示图片容器样式 */
+    .achievement-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 8px;
+      transition: transform 0.3s ease;
+    }
+    .achievement-card:hover .achievement-img {
+      transform: scale(1.05);
+    }
+    
+    /* 智能应用倒计时样式 */
+    .timer-display {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="font-sans text-silver">
+  <!-- 星空背景 -->
+  <div id="stars-container"></div>
+
+  <!-- 导航栏 -->
+  <nav class="fixed top-0 left-0 w-full z-50 bg-darkBlue/80 backdrop-blur-md border-b border-techBlue/30">
+    <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+      <div class="flex items-center gap-2">
+        <i class="fa fa-star text-techBlue text-xl"></i>
+        <span class="font-orbitron font-bold text-xl text-techBlue">橘八228</span>
+      </div>
+      <div class="hidden md:flex gap-8">
+        <a href="#home" class="hover:text-techBlue transition-colors">首页</a>
+        <a href="#about" class="hover:text-techBlue transition-colors">寝室档案</a>
+        <a href="#planets" class="hover:text-techBlue transition-colors">学习星球</a>
+        <a href="#diary" class="hover:text-techBlue transition-colors">学习日常</a>
+        <a href="#smart" class="hover:text-techBlue transition-colors">智能应用</a>
+        <a href="#works" class="hover:text-techBlue transition-colors">成就展示</a>
+        <a href="#stories" class="hover:text-techBlue transition-colors">我们的故事</a>
+        <a href="#future" class="hover:text-techBlue transition-colors">未来航线</a>
+      </div>
+      <button class="md:hidden text-techBlue text-xl">
+        <i class="fa fa-bars"></i>
+      </button>
+    </div>
+  </nav>
+
+  <!-- 首页·启航 -->
+  <section id="home" class="min-h-screen flex items-center justify-center pt-16 relative overflow-hidden">
+    <div class="container mx-auto px-4 text-center z-10">
+      <h1 class="font-inter text-[clamp(2.5rem,8vw,4.5rem)] font-bold mb-6 leading-tight flex flex-col md:flex-row items-center justify-center gap-4">
+        <span class="text-techBlue">学海领航</span>
+        <span class="text-orangeGold">·</span>
+        <span class="text-techBlue">寝室智域</span>
+      </h1>
+      <p class="text-[clamp(1rem,3vw,1.25rem)] mb-10 max-w-2xl mx-auto text-silver/90">
+        橘八228的学习航程，从此启航。在无垠的知识星海中，我们用热爱点燃思维，用协作照亮航程。
+      </p>
+      <a href="#about" class="inline-block bg-gradient-to-r from-techBlue to-blue-400 text-darkBlue font-bold py-3 px-8 rounded-full glow-border hover:shadow-lg hover:shadow-techBlue/30 transition-all transform hover:-translate-y-1">
+        进入智域 <i class="fa fa-rocket ml-2"></i>
+      </a>
+      
+      <!-- 滚动提示 -->
+      <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 animate-bounce">
+        <i class="fa fa-angle-down text-techBlue text-2xl"></i>
+      </div>
+    </div>
+    
+    <!-- 装饰元素 -->
+    <div class="absolute top-1/4 left-10 w-32 h-32 rounded-full bg-techBlue/10 blur-3xl"></div>
+    <div class="absolute bottom-1/3 right-10 w-40 h-40 rounded-full bg-orangeGold/10 blur-3xl"></div>
+  </section>
+
+  <!-- 寝室档案·我们是谁 -->
+  <section id="about" class="py-20 relative section-fade">
+    <div class="container mx-auto px-4">
+      <div class="text-center mb-16">
+        <h2 class="font-orbitron text-[clamp(1.8rem,4vw,2.5rem)] font-bold mb-4 text-techBlue text-shadow-glow">
+          寝室档案 <span class="text-orangeGold">· 我们是谁</span>
+        </h2>
+        <div class="w-24 h-1 bg-techBlue mx-auto mb-6"></div>
+        <p class="max-w-3xl mx-auto text-silver/80">
+          我们是一支由三名计信学子组成的学习团队，热爱钻研、勇于创新。在寝室中，我们相互鼓励，共同成长，让学习成为日常最闪光的时刻。
+        </p>
+      </div>
+      
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+        <!-- 成员1：蒋兴 -->
+        <div class="bg-deepBlue/70 backdrop-blur-sm rounded-xl p-6 border border-techBlue/30 card-hover">
+          <div class="w-24 h-24 rounded-full bg-techBlue/20 flex items-center justify-center mx-auto mb-4 overflow-hidden border-2 border-techBlue/50">
+            <img src="./jiangxingimage.jpg" alt="蒋兴头像" class="avatar-img">
+          </div>
+          <h3 class="text-xl font-bold text-center mb-2">蒋兴</h3>
+          <p class="text-techBlue text-center mb-4 font-orbitron">人工智能与算法</p>
+          <p class="text-silver/80 text-center italic">
+            "思维的深度，始于探索的勇气。"
+          </p>
+        </div>
+        
+        <!-- 成员2：邓凯瑜 -->
+        <div class="bg-deepBlue/70 backdrop-blur-sm rounded-xl p-6 border border-techBlue/30 card-hover">
+          <div class="w-24 h-24 rounded-full bg-techBlue/20 flex items-center justify-center mx-auto mb-4 overflow-hidden border-2 border-techBlue/50">
+            <img src="./dengkaiyuimage.jpg" alt="邓凯瑜头像" class="avatar-img">
+          </div>
+          <h3 class="text-xl font-bold text-center mb-2">邓凯瑜</h3>
+          <p class="text-techBlue text-center mb-4 font-orbitron">前端开发与交互设计</p>
+          <p class="text-silver/80 text-center italic">
+            "代码可以有温度，页面也能讲故事。"
+          </p>
+        </div>
+        
+        <!-- 成员3：林能钶 -->
+        <div class="bg-deepBlue/70 backdrop-blur-sm rounded-xl p-6 border border-techBlue/30 card-hover">
+          <div class="w-24 h-24 rounded-full bg-techBlue/20 flex items-center justify-center mx-auto mb-4 overflow-hidden border-2 border-techBlue/50">
+            <img src="./linnengkeimage.jpg" alt="林能钶头像" class="avatar-img">
+          </div>
+          <h3 class="text-xl font-bold text-center mb-2">林能钶</h3>
+          <p class="text-techBlue text-center mb-4 font-orbitron">网络安全与数据分析</p>
+          <p class="text-silver/80 text-center italic">
+            "守护数据的边界，挖掘知识的价值。"
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 学习星球·智域探索 -->
+  <section id="planets" class="py-20 bg-deepBlue/30 relative section-fade">
+    <div class="container mx-auto px-4">
+      <div class="text-center mb-16">
+        <h2 class="font-orbitron text-[clamp(1.8rem,4vw,2.5rem)] font-bold mb-4 text-techBlue text-shadow-glow">
+          学习星球 <span class="text-orangeGold">· 智域探索</span>
+        </h2>
+        <div class="w-24 h-1 bg-techBlue mx-auto mb-6"></div>
+        <p class="max-w-3xl mx-auto text-silver/80">
+          点击星球，探索每位成员的学习世界
+        </p>
+      </div>
+      
+      <!-- Three.js星球容器 -->
+      <div id="planets-container" class="mb-12">
+        <div class="absolute inset-0 flex items-center justify-center">
+          <div class="text-center text-techBlue/50 font-orbitron">
+            移动鼠标探索星球 <br>
+            <i class="fa fa-mouse-pointer text-2xl mt-2 animate-pulse"></i>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 星球信息卡片 -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+        <!-- AI星球 -->
+        <div class="bg-deepBlue/70 backdrop-blur-sm rounded-xl p-6 border border-techBlue/30 card-hover" id="ai-planet-card">
+          <div class="flex items-center mb-4">
+            <div class="w-12 h-12 rounded-full bg-yellow-400/20 flex items-center justify-center mr-4">
+              <i class="fa fa-star text-yellow-400"></i>
+            </div>
+            <h3 class="text-xl font-bold text-yellow-400">AI星球 - 蒋兴</h3>
+          </div>
+          <ul class="space-y-3 text-silver/80">
+            <li><i class="fa fa-check text-techBlue mr-2"></i> 学习领域：机器学习、算法优化</li>
+            <li><i class="fa fa-check text-techBlue mr-2"></i> 成果展示：Python AI模型实验、算法可视化小工具</li>
+            <li><i class="fa fa-check text-techBlue mr-2"></i> 学习感悟："算法的每一次优化，都是对思维的再雕刻。"</li>
+          </ul>
+        </div>
+        
+        <!-- 前端星球 -->
+        <div class="bg-deepBlue/70 backdrop-blur-sm rounded-xl p-6 border border-techBlue/30 card-hover" id="frontend-planet-card">
+          <div class="flex items-center mb-4">
+            <div class="w-12 h-12 rounded-full bg-gray-400/20 flex items-center justify-center mr-4">
+              <i class="fa fa-globe text-gray-400"></i>
+            </div>
+            <h3 class="text-xl font-bold text-gray-400">前端星球 - 邓凯瑜</h3>
+          </div>
+          <ul class="space-y-3 text-silver/80">
+            <li><i class="fa fa-check text-techBlue mr-2"></i> 学习领域：网页设计、H5动效、UI交互</li>
+            <li><i class="fa fa-check text-techBlue mr-2"></i> 作品展示：寝室网页原型制作、动态展示页</li>
+            <li><i class="fa fa-check text-techBlue mr-2"></i> 学习感悟："美学与逻辑并行，设计与技术同行。"</li>
+          </ul>
+        </div>
+        
+        <!-- 安全星球 -->
+        <div class="bg-deepBlue/70 backdrop-blur-sm rounded-xl p-6 border border-techBlue/30 card-hover" id="security-planet-card">
+          <div class="flex items-center mb-4">
+            <div class="w-12 h-12 rounded-full bg-blue-600/20 flex items-center justify-center mr-4">
+              <i class="fa fa-shield text-blue-600"></i>
+            </div>
+            <h3 class="text-xl font-bold text-blue-600">安全星球 - 林能钶</h3>
+          </div>
+          <ul class="space-y-3 text-silver/80">
+            <li><i class="fa fa-check text-techBlue mr-2"></i> 学习领域：网络安全、渗透测试、数据库加密</li>
+            <li><i class="fa fa-check text-techBlue mr-2"></i> 成果展示：校园信息安全实验平台Demo</li>
+            <li><i class="fa fa-check text-techBlue mr-2"></i> 学习感悟："安全的意义，不只是防御，更是信任。"</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 学习日常·共学日记 -->
+  <section id="diary" class="py-20 relative section-fade">
+    <div class="container mx-auto px-4">
+      <div class="text-center mb-16">
+        <h2 class="font-orbitron text-[clamp(1.8rem,4vw,2.5rem)] font-bold mb-4 text-techBlue text-shadow-glow">
+          学习日常 <span class="text-orangeGold">· 共学瞬间</span>
+        </h2>
+        <div class="w-24 h-1 bg-techBlue mx-auto mb-6"></div>
+        <p class="max-w-3xl mx-auto text-silver/80">
+          每一个专注的瞬间，都是成长的印记。
+        </p>
+      </div>
+      
+      <div class="grid grid-cols-2 gap-4 max-w-5xl mx-auto">
+        <!-- 学习日常图片 -->
+        <div class="bg-deepBlue/70 backdrop-blur-sm rounded-xl overflow-hidden border border-techBlue/30 planet-hover h-40 flex items-center justify-center moment-card">
+          <img src="./daily1.png" alt="学习日常1" class="moment-img">
+        </div>
+        <div class="bg-deepBlue/70 backdrop-blur-sm rounded-xl overflow-hidden border border-techBlue/30 planet-hover h-40 flex items-center justify-center moment-card">
+          <img src="./daily2.png" alt="学习日常2" class="moment-img">
+        </div>
+        <div class="bg-deepBlue/70 backdrop-blur-sm rounded-xl overflow-hidden border border-techBlue/30 planet-hover h-40 flex items-center justify-center moment-card">
+          <img src="./daily3.png" alt="学习日常3" class="moment-img">
+        </div>
+        <div class="bg-deepBlue/70 backdrop-blur-sm rounded-xl overflow-hidden border border-techBlue/30 planet-hover h-40 flex items-center justify-center moment-card">
+          <img src="./daily4.png" alt="学习日常4" class="moment-img">
+        </div>
+      </div>
+    </div>
+  </section>
+
+<section id="diary" class="py-20 relative section-fade">
+  <div class="container mx-auto px-4">
+    <div class="text-center mb-16">
+      <h2 class="font-orbitron text-[clamp(1.8rem,4vw,2.5rem)] font-bold mb-4 text-techBlue text-shadow-glow">
+        学习日常 <span class="text-orangeGold">· 共学瞬间</span>
+      </h2>
+      <div class="w-24 h-1 bg-techBlue mx-auto mb-6"></div>
+      <p class="max-w-3xl mx-auto text-silver/80">
+        每一个专注的瞬间，都是成长的印记。
+      </p>
+    </div>
+    
+    <!-- 新增：寝室环境照片（2张） -->
+    <div class="mb-8">
+      <h3 class="text-lg font-semibold mb-4 text-techBlue text-center">寝室一角</h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-5xl mx-auto">
+        <div class="bg-deepBlue/70 backdrop-blur-sm rounded-xl overflow-hidden border border-techBlue/30 planet-hover h-64 flex items-center justify-center moment-card">
+          <img src="./dorm1.jpg" alt="寝室环境1" class="moment-img">
+        </div>
+        <div class="bg-deepBlue/70 backdrop-blur-sm rounded-xl overflow-hidden border border-techBlue/30 planet-hover h-64 flex items-center justify-center moment-card">
+          <img src="./dorm2.jpg" alt="寝室环境2" class="moment-img">
+        </div>
+      </div>
+    </div>
+    
+    <!-- 新增：互帮互助（讲题解惑）照片（2张） -->
+    <div>
+      <h3 class="text-lg font-semibold mb-4 text-techBlue text-center">共学时刻</h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-5xl mx-auto">
+        <div class="bg-deepBlue/70 backdrop-blur-sm rounded-xl overflow-hidden border border-techBlue/30 planet-hover h-64 flex items-center justify-center moment-card">
+          <img src="./study1.jpg" alt="讲题解惑场景1" class="moment-img">
+        </div>
+        <div class="bg-deepBlue/70 backdrop-blur-sm rounded-xl overflow-hidden border border-techBlue/30 planet-hover h-64 flex items-center justify-center moment-card">
+          <img src="./study2.jpg" alt="讲题解惑场景2" class="moment-img">
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+  <!-- 智能应用·寝室助力 -->
+  <section id="smart" class="py-20 bg-deepBlue/30 relative section-fade">
+    <div class="container mx-auto px-4">
+      <div class="text-center mb-16">
+        <h2 class="font-orbitron text-[clamp(1.8rem,4vw,2.5rem)] font-bold mb-4 text-techBlue text-shadow-glow">
+          智能应用 <span class="text-orangeGold">· 寝室助力</span>
+        </h2>
+        <div class="w-24 h-1 bg-techBlue mx-auto mb-6"></div>
+        <p class="max-w-3xl mx-auto text-silver/80">
+          我们将智能技术融入寝室日常，让学习更高效，生活更便捷
+        </p>
+      </div>
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+        <!-- 番茄闹钟 -->
+        <div class="bg-deepBlue/70 backdrop-blur-sm rounded-xl p-6 border border-techBlue/30 card-hover">
+          <div class="flex items-center mb-6">
+            <div class="w-14 h-14 rounded-full bg-green-500/20 flex items-center justify-center mr-4">
+              <i class="fa fa-clock-o text-green-500 text-2xl"></i>
+            </div>
+            <h3 class="text-2xl font-bold">智能番茄学习法</h3>
+          </div>
+          
+          <!-- 番茄钟演示 -->
+          <div class="bg-darkBlue/50 rounded-lg p-6 mb-6">
+            <div class="text-center mb-4">
+              <div class="text-techBlue text-4xl font-orbitron timer-display mb-2" id="pomodoro-timer">25:00</div>
+              <p class="text-silver/70">学习时间</p>
+            </div>
+            <div class="flex justify-center gap-4">
+              <button id="start-pomodoro" class="bg-techBlue text-darkBlue font-bold py-2 px-6 rounded-full hover:bg-techBlue/80 transition-colors">
+                开始学习
+              </button>
+              <button id="reset-pomodoro" class="bg-silver/20 text-silver font-bold py-2 px-6 rounded-full hover:bg-silver/30 transition-colors">
+                重置
+              </button>
+            </div>
+          </div>
+          
+          <p class="text-silver/80">
+            我们利用智能番茄钟根据学习状态自动调整节奏，25分钟专注学习后休息5分钟，每完成4个循环获得一次长休息。系统还会记录学习数据，生成每周学习报告。
+          </p>
+        </div>
+        
+        <!-- 智能任务管理 -->
+        <div class="bg-deepBlue/70 backdrop-blur-sm rounded-xl p-6 border border-techBlue/30 card-hover">
+          <div class="flex items-center mb-6">
+            <div class="w-14 h-14 rounded-full bg-purple-500/20 flex items-center justify-center mr-4">
+              <i class="fa fa-tasks text-purple-500 text-2xl"></i>
+            </div>
+            <h3 class="text-2xl font-bold">寝室任务协作系统</h3>
+          </div>
+          
+          <!-- 任务列表演示 -->
+          <div class="bg-darkBlue/50 rounded-lg p-6 mb-6">
+            <div class="space-y-3">
+              <div class="flex items-center p-3 bg-deepBlue/80 rounded border border-techBlue/20">
+                <input type="checkbox" class="mr-3 h-5 w-5 text-techBlue">
+                <span>完成算法作业 - 蒋兴</span>
+                <span class="ml-auto text-xs bg-green-500/20 text-green-400 px-2 py-1 rounded">今日</span>
+              </div>
+              <div class="flex items-center p-3 bg-deepBlue/80 rounded border border-techBlue/20">
+                <input type="checkbox" class="mr-3 h-5 w-5 text-techBlue">
+                <span>网页代码优化 - 邓凯瑜</span>
+                <span class="ml-auto text-xs bg-yellow-500/20 text-yellow-400 px-2 py-1 rounded">明日</span>
+              </div>
+              <div class="flex items-center p-3 bg-deepBlue/80 rounded border border-techBlue/20">
+                <input type="checkbox" class="mr-3 h-5 w-5 text-techBlue" checked>
+                <span class="line-through text-silver/50">整理安全实验报告 - 林能钶</span>
+                <span class="ml-auto text-xs bg-gray-500/20 text-gray-400 px-2 py-1 rounded">已完成</span>
+              </div>
+            </div>
+          </div>
+          
+          <p class="text-silver/80">
+            我们搭建的任务协作系统可以分配学习任务、设置截止日期、追踪完成情况，还能根据每个人的擅长领域智能推荐任务分配方案，提高团队协作效率。
+          </p>
+        </div>
+        
+        <!-- 智能作息管理 -->
+        <div class="bg-deepBlue/70 backdrop-blur-sm rounded-xl p-6 border border-techBlue/30 card-hover">
+          <div class="flex items-center mb-6">
+            <div class="w-14 h-14 rounded-full bg-blue-500/20 flex items-center justify-center mr-4">
+              <i class="fa fa-moon-o text-blue-500 text-2xl"></i>
+            </div>
+            <h3 class="text-2xl font-bold">睡眠与作息分析</h3>
+          </div>
+          
+          <!-- 睡眠数据演示 -->
+          <div class="bg-darkBlue/50 rounded-lg p-6 mb-6">
+            <div class="flex justify-between items-center mb-4">
+              <div>
+                <p class="text-silver/70">平均睡眠时间</p>
+                <p class="text-2xl font-bold text-techBlue">7.2小时</p>
+              </div>
+              <div>
+                <p class="text-silver/70">睡眠评分</p>
+                <p class="text-2xl font-bold text-green-500">86分</p>
+              </div>
+              <div>
+                <p class="text-silver/70">起床时间</p>
+                <p class="text-2xl font-bold text-orangeGold">07:30</p>
+              </div>
+            </div>
+            <div class="w-full bg-deepBlue/80 rounded-full h-2.5">
+              <div class="bg-gradient-to-r from-techBlue to-blue-400 h-2.5 rounded-full" style="width: 86%"></div>
+            </div>
+          </div>
+          
+          <p class="text-silver/80">
+            通过分析就寝和起床时间数据，系统会智能推荐最佳作息方案，确保学习精力充沛。当检测到寝室成员普遍熬夜时，会发出温馨提醒并调整次日的学习计划。
+          </p>
+        </div>
+        
+        <!-- 资源共享平台 -->
+        <div class="bg-deepBlue/70 backdrop-blur-sm rounded-xl p-6 border border-techBlue/30 card-hover">
+          <div class="flex items-center mb-6">
+            <div class="w-14 h-14 rounded-full bg-orange-500/20 flex items-center justify-center mr-4">
+              <i class="fa fa-share-alt text-orange-500 text-2xl"></i>
+            </div>
+            <h3 class="text-2xl font-bold">智能学习资源库</h3>
+          </div>
+          
+          <!-- 资源库演示 -->
+          <div class="bg-darkBlue/50 rounded-lg p-6 mb-6">
+            <div class="space-y-3">
+              <div class="flex items-center p-3 bg-deepBlue/80 rounded border border-techBlue/20">
+                <i class="fa fa-file-pdf-o text-red-500 mr-3"></i>
+                <div class="flex-1">
+                  <p>机器学习算法笔记v2.1</p>
+                  <p class="text-xs text-silver/60">蒋兴 · 2.4MB · 3天前</p>
+                </div>
+                <i class="fa fa-download text-techBlue cursor-pointer"></i>
+              </div>
+              <div class="flex items-center p-3 bg-deepBlue/80 rounded border border-techBlue/20">
+                <i class="fa fa-file-code-o text-green-500 mr-3"></i>
+                <div class="flex-1">
+                  <p>前端组件库源码</p>
+                  <p class="text-xs text-silver/60">邓凯瑜 · 1.8MB · 1周前</p>
+                </div>
+                <i class="fa fa-download text-techBlue cursor-pointer"></i>
+              </div>
+            </div>
+          </div>
+          
+          <p class="text-silver/80">
+            我们搭建的智能资源库会自动分类整理学习资料，基于每个人的学习进度推荐相关资源，并能通过关键词快速检索。系统还会定期提醒复习重要资料。
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 成就展示·梦想共鸣 -->
+  <section id="works" class="py-20 relative section-fade">
+    <div class="container mx-auto px-4">
+      <div class="text-center mb-16">
+        <h2 class="font-orbitron text-[clamp(1.8rem,4vw,2.5rem)] font-bold mb-4 text-techBlue text-shadow-glow">
+          成就展示 <span class="text-orangeGold">· 梦想共鸣</span>
+        </h2>
+        <div class="w-24 h-1 bg-techBlue mx-auto mb-6"></div>
+        <p class="max-w-3xl mx-auto text-silver/80">
+          "学习的价值，在于创造。"
+        </p>
+      </div>
+      
+      <!-- 6张成就图片 -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
+        <!-- 邓凯瑜成就 -->
+        <div class="bg-deepBlue/70 backdrop-blur-sm rounded-xl p-4 border border-techBlue/30 card-hover achievement-card flex flex-col items-center">
+          <div class="w-full h-48 bg-deepBlue/50 rounded-lg mb-4 flex items-center justify-center overflow-hidden">
+            <img src="./dengkaiyuprize.jpg" alt="邓凯瑜成就" class="achievement-img">
+          </div>
+        </div>
+        
+        <!-- 蒋兴成就1 -->
+        <div class="bg-deepBlue/70 backdrop-blur-sm rounded-xl p-4 border border-techBlue/30 card-hover achievement-card flex flex-col items-center">
+          <div class="w-full h-48 bg-deepBlue/50 rounded-lg mb-4 flex items-center justify-center overflow-hidden">
+            <img src="./jiangxingprize1.jpg" alt="蒋兴成就1" class="achievement-img">
+          </div>
+        </div>
+        
+        <!-- 蒋兴成就2 -->
+        <div class="bg-deepBlue/70 backdrop-blur-sm rounded-xl p-4 border border-techBlue/30 card-hover achievement-card flex flex-col items-center">
+          <div class="w-full h-48 bg-deepBlue/50 rounded-lg mb-4 flex items-center justify-center overflow-hidden">
+            <img src="./jiangxingprize2.jpg" alt="蒋兴成就2" class="achievement-img">
+          </div>
+        </div>
+        
+        <!-- 蒋兴成就3 -->
+        <div class="bg-deepBlue/70 backdrop-blur-sm rounded-xl p-4 border border-techBlue/30 card-hover achievement-card flex flex-col items-center">
+          <div class="w-full h-48 bg-deepBlue/50 rounded-lg mb-4 flex items-center justify-center overflow-hidden">
+            <img src="./jiangxinprize3.jpg" alt="蒋兴成就3" class="achievement-img">
+          </div>
+        </div>
+        
+        <!-- 林能钶成就1 -->
+        <div class="bg-deepBlue/70 backdrop-blur-sm rounded-xl p-4 border border-techBlue/30 card-hover achievement-card flex flex-col items-center">
+          <div class="w-full h-48 bg-deepBlue/50 rounded-lg mb-4 flex items-center justify-center overflow-hidden">
+            <img src="./linlengkeprize.jpg" alt="林能钶成就1" class="achievement-img">
+          </div>
+        </div>
+        
+        <!-- 林能钶成就2 -->
+        <div class="bg-deepBlue/70 backdrop-blur-sm rounded-xl p-4 border border-techBlue/30 card-hover achievement-card flex flex-col items-center">
+          <div class="w-full h-48 bg-deepBlue/50 rounded-lg mb-4 flex items-center justify-center overflow-hidden">
+            <img src="./linengkeprize2.jpg" alt="林能钶成就2" class="achievement-img">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 互助成长·我们的故事 -->
+  <section id="stories" class="py-20 relative section-fade">
+    <div class="container mx-auto px-4">
+      <div class="text-center mb-16">
+        <h2 class="font-orbitron text-[clamp(1.8rem,4vw,2.5rem)] font-bold mb-4 text-techBlue text-shadow-glow">
+          互助成长 <span class="text-orangeGold">· 我们的故事</span>
+        </h2>
+        <div class="w-24 h-1 bg-techBlue mx-auto mb-6"></div>
+        <p class="max-w-3xl mx-auto text-silver/80">
+          "一行行代码，一次次讨论，我们成就彼此的成长。"
+        </p>
+      </div>
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-12 max-w-5xl mx-auto">
+        <!-- 左侧：语录墙 -->
+        <div>
+          <h3 class="text-xl font-bold mb-6 flex items-center">
+            <i class="fa fa-comments text-techBlue mr-3 text-2xl"></i>
+            寝室语录墙
+          </h3>
+          <div class="bg-deepBlue/70 backdrop-blur-sm rounded-xl p-6 border border-techBlue/30 space-y-6">
+            <div class="p-4 bg-darkBlue/50 rounded-lg">
+              <p class="text-silver/80 italic">"你改的这行代码太妙了！"</p>
+              <p class="text-right text-techBlue mt-2">— 蒋兴</p>
+            </div>
+            <div class="p-4 bg-darkBlue/50 rounded-lg">
+              <p class="text-silver/80 italic">"Bug只是学习的另一种语言。"</p>
+              <p class="text-right text-techBlue mt-2">— 邓凯瑜</p>
+            </div>
+            <div class="p-4 bg-darkBlue/50 rounded-lg">
+              <p class="text-silver/80 italic">"每次崩溃，都是通往更好安全性的必经路。"</p>
+              <p class="text-right text-techBlue mt-2">— 林能钶</p>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 右侧：互助瞬间 -->
+        <div>
+          <h3 class="text-xl font-bold mb-6 flex items-center">
+            <i class="fa fa-heart text-techBlue mr-3 text-2xl"></i>
+            橘八互助瞬间
+          </h3>
+          <div class="bg-deepBlue/70 backdrop-blur-sm rounded-xl p-6 border border-techBlue/30 space-y-4">
+            <div class="flex items-start">
+              <div class="w-8 h-8 rounded-full bg-techBlue/20 flex items-center justify-center mr-3 flex-shrink-0 mt-1">
+                <i class="fa fa-clock-o text-techBlue"></i>
+              </div>
+              <p class="text-silver/80">团队项目临时讨论到凌晨2点</p>
+            </div>
+            <div class="flex items-start">
+              <div class="w-8 h-8 rounded-full bg-techBlue/20 flex items-center justify-center mr-3 flex-shrink-0 mt-1">
+                <i class="fa fa-bug text-techBlue"></i>
+              </div>
+              <p class="text-silver/80">互相帮调试算法错误</p>
+            </div>
+            <div class="flex items-start">
+              <div class="w-8 h-8 rounded-full bg-techBlue/20 flex items-center justify-center mr-3 flex-shrink-0 mt-1">
+                <i class="fa fa-book text-techBlue"></i>
+              </div>
+              <p class="text-silver/80">轮流讲解知识点，共享学习资源</p>
+            </div>
+            <div class="flex items-start">
+              <div class="w-8 h-8 rounded-full bg-techBlue/20 flex items-center justify-center mr-3 flex-shrink-0 mt-1">
+                <i class="fa fa-graduation-cap text-techBlue"></i>
+              </div>
+              <p class="text-silver/80">共同准备期末考试，查漏补缺</p>
+            </div>
+            <div class="flex items-start">
+              <div class="w-8 h-8 rounded-full bg-techBlue/20 flex items-center justify-center mr-3 flex-shrink-0 mt-1">
+                <i class="fa fa-lightbulb-o text-techBlue"></i>
+              </div>
+              <p class="text-silver/80">头脑风暴，激发创新灵感</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 未来航线·乘风远航 -->
+  <section id="future" class="py-20 bg-deepBlue/30 relative section-fade">
+    <div class="container mx-auto px-4">
+      <div class="text-center mb-16">
+        <h2 class="font-orbitron text-[clamp(1.8rem,4vw,2.5rem)] font-bold mb-4 text-techBlue text-shadow-glow">
+          未来航线 <span class="text-orangeGold">· 乘风远航</span>
+        </h2>
+        <div class="w-24 h-1 bg-techBlue mx-auto mb-6"></div>
+        <p class="max-w-3xl mx-auto text-silver/80">
+          "我们将继续航行，驶向更远的知识星海。"
+        </p>
+      </div>
+      
+      <div class="max-w-3xl mx-auto">
+        <!-- 目标 -->
+        <h3 class="text-xl font-bold mb-6 flex items-center justify-center">
+          <i class="fa fa-crosshairs text-techBlue mr-3 text-2xl"></i>
+          我们的目标
+        </h3>
+        <div class="bg-deepBlue/70 backdrop-blur-sm rounded-xl p-8 border border-techBlue/30 mb-12">
+          <ul class="space-y-6">
+            <li class="flex items-start">
+              <div class="w-12 h-12 rounded-full bg-techBlue/20 flex items-center justify-center mr-4 flex-shrink-0">
+                <i class="fa fa-code text-techBlue"></i>
+              </div>
+              <p class="text-silver/80">持续学习算法，提高编程能力</p>
+            </li>
+            <li class="flex items-start">
+              <div class="w-12 h-12 rounded-full bg-techBlue/20 flex items-center justify-center mr-4 flex-shrink-0">
+                <i class="fa fa-laptop text-techBlue"></i>
+              </div>
+              <p class="text-silver/80">优化寝室网页主页，提升交互体验</p>
+            </li>
+            <li class="flex items-start">
+              <div class="w-12 h-12 rounded-full bg-techBlue/20 flex items-center justify-center mr-4 flex-shrink-0">
+                <i class="fa fa-star text-techBlue"></i>
+              </div>
+              <p class="text-silver/80">让"学习与协作"成为橘八228的标签</p>
+            </li>
+          </ul>
+        </div>
+        
+        <!-- 寝室口号 -->
+        <div class="text-center">
+          <h3 class="text-xl font-bold mb-6">寝室口号</h3>
+          <div class="bg-gradient-to-r from-deepBlue/80 to-darkBlue/80 backdrop-blur-sm rounded-xl p-8 border border-techBlue/30 glow-border">
+            <p class="font-orbitron text-[clamp(1.5rem,4vw,2rem)] font-bold text-center leading-relaxed">
+              "以勤学为帆，<br>
+              以创新为星，<br>
+              以协作为舵。"
+            </p>
+            <div class="w-32 h-1 bg-gradient-to-r from-transparent via-techBlue to-transparent mx-auto mt-8"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 页脚 -->
+  <footer class="bg-darkBlue/90 backdrop-blur-md border-t border-techBlue/30 py-8">
+    <div class="container mx-auto px-4 text-center">
+      <div class="flex items-center justify-center mb-4">
+        <i class="fa fa-star text-techBlue text-xl mr-2"></i>
+        <span class="font-orbitron font-bold text-xl text-techBlue">橘八228</span>
+      </div>
+      <p class="text-silver/60 mb-6">学海领航·寝室智域 © 2024</p>
+      <div class="flex justify-center gap-6">
+        <a href="#home" class="text-silver/60 hover:text-techBlue transition-colors">
+          <i class="fa fa-arrow-up"></i> 返回顶部
+        </a>
+        <a href="#" class="text-silver/60 hover:text-techBlue transition-colors">
+          <i class="fa fa-github"></i> 项目源码
+        </a>
+        <a href="#" class="text-silver/60 hover:text-techBlue transition-colors">
+          <i class="fa fa-envelope"></i> 联系我们
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- JavaScript -->
+  <script>
+    // 初始化GSAP ScrollTrigger
+    gsap.registerPlugin(ScrollTrigger);
+    
+    // 星空背景效果
+    function createStars() {
+      const container = document.getElementById('stars-container');
+      const starsCount = 150;
+      
+      for (let i = 0; i < starsCount; i++) {
+        const star = document.createElement('div');
+        
+        // 随机大小和位置
+        const size = Math.random() * 3 + 1;
+        const x = Math.random() * 100;
+        const y = Math.random() * 100;
+        const delay = Math.random() * 5;
+        const duration = Math.random() * 3 + 2;
+        
+        star.style.position = 'absolute';
+        star.style.width = `${size}px`;
+        star.style.height = `${size}px`;
+        star.style.backgroundColor = Math.random() > 0.7 ? '#0cf' : '#f0f0f0';
+        star.style.borderRadius = '50%';
+        star.style.left = `${x}%`;
+        star.style.top = `${y}%`;
+        star.style.opacity = Math.random() * 0.7 + 0.3;
+        
+        // 闪烁动画
+        gsap.to(star, {
+          opacity: Math.random() * 0.3 + 0.1,
+          duration: duration,
+          delay: delay,
+          repeat: -1,
+          yoyo: true,
+          ease: 'power1.inOut'
+        });
+        
+        container.appendChild(star);
+      }
+    }
+    
+    // 3D星球效果
+    function createPlanets() {
+      const container = document.getElementById('planets-container');
+      const planets = [
+        { color: '#facc15', size: 120, x: '30%', targetId: 'ai-planet-card' },
+        { color: '#9ca3af', size: 100, x: '50%', targetId: 'frontend-planet-card' },
+        { color: '#3b82f6', size: 110, x: '70%', targetId: 'security-planet-card' }
+      ];
+      
+      planets.forEach((planet, index) => {
+        const planetEl = document.createElement('div');
+        planetEl.style.position = 'absolute';
+        planetEl.style.width = `${planet.size}px`;
+        planetEl.style.height = `${planet.size}px`;
+        planetEl.style.borderRadius = '50%';
+        planetEl.style.left = planet.x;
+        planetEl.style.top = '50%';
+        planetEl.style.transform = 'translate(-50%, -50%)';
+        planetEl.style.backgroundColor = `${planet.color}33`; // 半透明
+        planetEl.style.boxShadow = `0 0 20px ${planet.color}80, inset 0 0 30px ${planet.color}90`;
+        planetEl.style.cursor = 'pointer';
+        planetEl.classList.add('planet-hover');
+        
+        // 添加可点击链接层
+        const linkEl = document.createElement('div');
+        linkEl.classList.add('planet-link');
+        // 点击星球跳转到对应的卡片位置
+        linkEl.addEventListener('click', () => {
+          const targetCard = document.getElementById(planet.targetId);
+          if (targetCard) {
+            window.scrollTo({
+              top: targetCard.offsetTop - 120,
+              behavior: 'smooth'
+            });
+            
+            // 点击反馈动画
+            gsap.to(planetEl, {
+              scale: 1.2,
+              duration: 0.3,
+              yoyo: true,
+              repeat: 1
+            });
+            
+            // 卡片高亮动画
+            gsap.to(targetCard, {
+              boxShadow: '0 0 30px rgba(12, 207, 255, 0.5)',
+              duration: 0.5,
+              yoyo: true,
+              repeat: 1
+            });
+          }
+        });
+        planetEl.appendChild(linkEl);
+        
+        // 添加光环
+        const ring = document.createElement('div');
+        ring.style.position = 'absolute';
+        ring.style.width = `${planet.size * 1.8}px`;
+        ring.style.height = `${planet.size * 0.3}px`;
+        ring.style.borderRadius = '50%';
+        ring.style.left = '50%';
+        ring.style.top = '50%';
+        ring.style.transform = 'translate(-50%, -50%) rotate(45deg)';
+        ring.style.border = `2px solid ${planet.color}60`;
+        ring.style.boxShadow = `0 0 10px ${planet.color}80`;
+        
+        planetEl.appendChild(ring);
+        
+        // 旋转动画
+        gsap.to(planetEl, {
+          rotate: 360,
+          duration: 20 + index * 5,
+          ease: 'linear',
+          repeat: -1
+        });
+        
+        container.appendChild(planetEl);
+      });
+    }
+    
+    // 番茄钟功能实现
+    function setupPomodoroTimer() {
+      const timerDisplay = document.getElementById('pomodoro-timer');
+      const startButton = document.getElementById('start-pomodoro');
+      const resetButton = document.getElementById('reset-pomodoro');
+      
+      let timerInterval;
+      let minutes = 25;
+      let seconds = 0;
+      let isRunning = false;
+      
+      function updateTimerDisplay() {
+        timerDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+      }
+      
+      function startTimer() {
+        if (isRunning) return;
+        
+        isRunning = true;
+        startButton.textContent = '暂停';
+        startButton.classList.remove('bg-techBlue');
+        startButton.classList.add('bg-orangeGold');
+        
+        timerInterval = setInterval(() => {
+          if (seconds === 0) {
+            if (minutes === 0) {
+              clearInterval(timerInterval);
+              isRunning = false;
+              startButton.textContent = '开始学习';
+              startButton.classList.remove('bg-orangeGold');
+              startButton.classList.add('bg-techBlue');
+              
+              // 时间到提示
+              alert('学习时间结束！该休息一下了！');
+              return;
+            }
+            minutes--;
+            seconds = 59;
+          } else {
+            seconds--;
+          }
+          updateTimerDisplay();
+        }, 1000);
+      }
+      
+      function pauseTimer() {
+        clearInterval(timerInterval);
+        isRunning = false;
+        startButton.textContent = '继续学习';
+        startButton.classList.remove('bg-orangeGold');
+        startButton.classList.add('bg-techBlue');
+      }
+      
+      function resetTimer() {
+        clearInterval(timerInterval);
+        isRunning = false;
+        minutes = 25;
+        seconds = 0;
+        updateTimerDisplay();
+        startButton.textContent = '开始学习';
+        startButton.classList.remove('bg-orangeGold');
+        startButton.classList.add('bg-techBlue');
+      }
+      
+      startButton.addEventListener('click', () => {
+        if (isRunning) {
+          pauseTimer();
+        } else {
+          startTimer();
+        }
+      });
+      
+      resetButton.addEventListener('click', resetTimer);
+    }
+    
+    // 滚动动画
+    function setupScrollAnimations() {
+      const sections = document.querySelectorAll('.section-fade');
+      
+      sections.forEach(section => {
+        ScrollTrigger.create({
+          trigger: section,
+          start: 'top 80%',
+          end: 'bottom 20%',
+          onEnter: () => {
+            section.classList.add('section-visible');
+          },
+          onEnterBack: () => {
+            section.classList.add('section-visible');
+          },
+          onLeave: () => {
+            section.classList.remove('section-visible');
+          },
+          onLeaveBack: () => {
+            section.classList.remove('section-visible');
+          }
+        });
+      });
+      
+      // 平滑滚动
+      document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+          e.preventDefault();
+          
+          const targetId = this.getAttribute('href');
+          const targetElement = document.querySelector(targetId);
+          
+          if (targetElement) {
+            window.scrollTo({
+              top: targetElement.offsetTop - 80,
+              behavior: 'smooth'
+            });
+          }
+        });
+      });
+    }
+    
+    // 导航栏滚动效果
+    function setupNavbarScroll() {
+      const navbar = document.querySelector('nav');
+      
+      window.addEventListener('scroll', () => {
+        if (window.scrollY > 50) {
+          navbar.classList.add('py-2');
+          navbar.classList.remove('py-3');
+          navbar.classList.add('shadow-lg');
+          navbar.classList.add('shadow-techBlue/10');
+        } else {
+          navbar.classList.add('py-3');
+          navbar.classList.remove('py-2');
+          navbar.classList.remove('shadow-lg');
+          navbar.classList.remove('shadow-techBlue/10');
+        }
+      });
+    }
+    
+    // 页面加载完成后初始化
+    window.addEventListener('load', () => {
+      createStars();
+      createPlanets();
+      setupScrollAnimations();
+      setupNavbarScroll();
+      setupPomodoroTimer();
+      
+      // 首页元素动画
+      const homeTitle = document.querySelector('#home h1');
+      gsap.from(homeTitle, {
+        opacity: 0,
+        y: 30,
+        duration: 1.2,
+        ease: 'power2.out'
+      });
+      
+      const homeDesc = document.querySelector('#home p');
+      gsap.from(homeDesc, {
+        opacity: 0,
+        y: 30,
+        duration: 1.2,
+        delay: 0.3,
+        ease: 'power2.out'
+      });
+      
+      const homeBtn = document.querySelector('#home a');
+      gsap.from(homeBtn, {
+        opacity: 0,
+        y: 30,
+        duration: 1.2,
+        delay: 0.6,
+        ease: 'power2.out'
+      });
+    });
+  </script>
+</body>
+</html>
